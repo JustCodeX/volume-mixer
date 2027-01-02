@@ -5,7 +5,7 @@ import Foundation
 struct CoreAudioError: Error, CustomStringConvertible {
     let status: OSStatus
     let context: String
-    var description: String { "\(context) fehlgeschlagen (OSStatus \(status))" }
+    var description: String { "\(context) failed (OSStatus \(status))" }
 }
 
 @discardableResult
@@ -61,7 +61,7 @@ extension AudioObjectID {
     }
 }
 
-// MARK: - System-Gesamtlautstärke (Standard-Ausgabegerät)
+// MARK: - Overall system volume (default output device)
 
 enum SystemVolume {
     private static func volumeAddress() -> AudioObjectPropertyAddress {
@@ -86,7 +86,7 @@ enum SystemVolume {
     }
 }
 
-// MARK: - "Verantwortlicher" Prozess (Chrome-Helper -> Chrome, WebKit GPU -> Safari, ...)
+// MARK: - "Responsible" process (Chrome-Helper -> Chrome, WebKit GPU -> Safari, ...)
 
 private typealias ResponsiblePIDFn = @convention(c) (pid_t) -> pid_t
 private let responsiblePIDFn: ResponsiblePIDFn? = {

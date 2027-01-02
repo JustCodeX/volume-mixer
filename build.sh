@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Baut AudioVolumeManager.app (ohne Xcode, nur Command Line Tools nötig).
+# Builds AudioVolumeManager.app (without Xcode, only the Command Line Tools are needed).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,8 +12,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/AudioVolumeManager"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
-# Ad-hoc signieren (nötig, damit macOS die Audio-Freigabe der App zuordnen kann)
+# Ad-hoc signing (needed so that macOS can assign the audio permission to the app)
 codesign --force --deep --sign - "$APP"
 
-echo "Fertig: $PWD/$APP"
-echo "Installieren:  cp -R \"$APP\" /Applications/ && open /Applications/AudioVolumeManager.app"
+echo "Done: $PWD/$APP"
+echo "Install:  cp -R \"$APP\" /Applications/ && open /Applications/AudioVolumeManager.app"

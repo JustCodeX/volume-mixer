@@ -1,13 +1,13 @@
 # volume-mixer
 
-Lautstärke-Mixer für die Mac-Menüleiste: regelt jede App einzeln von 0 bis 150 %, dazu Stummschalten und die Gesamtlautstärke. Die Einstellungen bleiben je App gespeichert.
+Volume mixer for the Mac menu bar: controls each app separately from 0 to 150%, plus mute and the overall volume. The settings are remembered per app.
 
-## Was du brauchst
+## What you need
 
-- macOS 14.2 oder neuer
-- Apples Command Line Tools: `xcode-select --install` (Xcode selbst ist nicht nötig)
+- macOS 14.2 or newer
+- Apple's Command Line Tools: `xcode-select --install` (Xcode itself is not needed)
 
-## Installieren
+## Install
 
 ```bash
 git clone https://github.com/JustCodeX/volume-mixer.git
@@ -17,17 +17,17 @@ cp -R build/AudioVolumeManager.app /Applications/
 open /Applications/AudioVolumeManager.app
 ```
 
-Das Regler-Symbol erscheint in der Menüleiste. Beim ersten Verstellen einer App fragt macOS nach der Freigabe für Systemaudio. Später findest du sie unter Systemeinstellungen › Datenschutz & Sicherheit › Bildschirm- & Systemaudioaufnahme.
+The slider icon appears in the menu bar. The first time you adjust an app, macOS asks for permission to capture system audio. You can find it later under System Settings › Privacy & Security › Screen & System Audio Recording.
 
-## Gut zu wissen
+## Good to know
 
-- In der Liste stehen Apps, die gerade Ton abspielen oder schon verstellt wurden.
-- Doppelklick auf die Prozentzahl setzt eine App auf 100 % zurück.
-- Für den Autostart die App unter Systemeinstellungen › Allgemein › Anmeldeobjekte hinzufügen.
-- Nach jedem Neubau kann macOS die Freigabe erneut verlangen, weil die App nur lokal signiert ist.
+- The list shows apps that are playing sound or have been adjusted before.
+- Double-clicking the percentage resets an app to 100%.
+- To start it automatically, add the app under System Settings › General › Login Items.
+- After each new build, macOS may ask for permission again, because the app is only signed locally.
 
-## So funktioniert es
+## How it works
 
-Weicht eine App von 100 % ab, fängt der Mixer ihren Ton über Core Audio Process Taps ab, schaltet das Original stumm und gibt ihn mit neuer Lautstärke wieder aus. Aufgenommen oder verschickt wird nichts. Einen zusätzlichen Audiotreiber braucht es nicht.
+If an app is not at 100%, the mixer captures its sound with Core Audio process taps, mutes the original and plays it at the new volume. Nothing is recorded or sent anywhere. No additional audio driver is needed.
 
-[MIT-Lizenz](LICENSE)
+[MIT License](LICENSE)

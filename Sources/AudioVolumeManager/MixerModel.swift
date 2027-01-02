@@ -3,8 +3,8 @@ import CoreAudio
 import Foundation
 
 struct AudioApp: Identifiable, Equatable {
-    let id: pid_t              // PID der verantwortlichen App
-    let key: String            // Bundle-ID oder Name – darunter wird die Lautstärke gespeichert
+    let id: pid_t              // PID of the responsible app
+    let key: String            // bundle ID or name, used to store the volume
     let name: String
     let icon: NSImage?
     let processObjectIDs: [AudioObjectID]
@@ -41,14 +41,14 @@ final class MixerModel: ObservableObject {
         }
     }
 
-    // MARK: - Öffentliche API für die UI
+    // MARK: - Public API for the UI
 
     func volume(for app: AudioApp) -> Float { volumes[app.key] ?? 1.0 }
     func isMuted(_ app: AudioApp) -> Bool { muted.contains(app.key) }
 
     func setVolume(_ value: Float, for app: AudioApp) {
         var v = min(max(value, 0), Self.maxVolume)
-        if abs(v - 1) < 0.03 { v = 1 } // bei 100 % einrasten
+        if abs(v - 1) < 0.03 { v = 1 } // snap to 100%
         volumes[app.key] = v == 1 ? nil : v
         defaults.set(volumes, forKey: "volumes")
         failedApps.remove(app.id)
@@ -78,7 +78,7 @@ final class MixerModel: ObservableObject {
         refresh()
     }
 
-    // MARK: - Abgleich
+    // MARK: - Sync
 
     private func effectiveGain(for app: AudioApp) -> Float {
         isMuted(app) ? 0 : volume(for: app)
@@ -90,7 +90,7 @@ final class MixerModel: ObservableObject {
 
         if let v = SystemVolume.get(), v != systemVolume { systemVolume = v }
 
-        // Taps verschwundener Apps entfernen
+        // Remove taps of apps that are gone
         let alive = Set(newApps.map(\.id))
         for pid in taps.keys where !alive.contains(pid) {
             taps[pid]?.stop()
@@ -106,8 +106,8 @@ final class MixerModel: ObservableObject {
         let output = AudioObjectID.defaultOutputDevice
 
         if gain == 1 {
-            // Wieder 100 %: Tap entfernen, App spielt wieder direkt (nur im Timer, damit
-            // das Ziehen über 100 % hinweg nicht ständig Taps auf- und abbaut).
+            // Back at 100%: remove the tap, the app plays directly again (only in the timer, so
+            // that dragging across 100% does not constantly create and remove taps).
             if allowTeardown, let tap = taps.removeValue(forKey: app.id) { tap.stop() }
             if let tap = taps[app.id] { tap.gain = 1 }
             return
@@ -122,7 +122,7 @@ final class MixerModel: ObservableObject {
 
         guard !failedApps.contains(app.id), output != kAudioObjectUnknown else { return }
 
-        // Neu aufbauen (neue App, neue Helper-Prozesse oder anderes Ausgabegerät)
+        // Rebuild (new app, new helper processes or a different output device)
         taps[app.id]?.stop()
         taps[app.id] = nil
         do {
@@ -130,11 +130,11 @@ final class MixerModel: ObservableObject {
             errorMessage = nil
         } catch {
             failedApps.insert(app.id)
-            errorMessage = "„\(app.name)“: \(error). Ist unter Systemeinstellungen › Datenschutz & Sicherheit › Bildschirm- & Systemaudioaufnahme der Zugriff erlaubt?"
+            errorMessage = "\(app.name): \(error). Is access allowed in System Settings › Privacy & Security › Screen & System Audio Recording?"
         }
     }
 
-    // MARK: - Audio-Prozesse einsammeln
+    // MARK: - Collect audio processes
 
     private func scanApps() -> [AudioApp] {
         let ownPID = ProcessInfo.processInfo.processIdentifier
@@ -159,8 +159,8 @@ final class MixerModel: ObservableObject {
         for (pid, group) in groups {
             let running = NSRunningApplication(processIdentifier: pid)
             let key = running?.bundleIdentifier ?? running?.localizedName ?? processName(for: pid) ?? "pid-\(pid)"
-            // Anzeigen, wenn die App gerade spielt, in dieser Sitzung schon gespielt hat
-            // oder für sie eine eigene Lautstärke gespeichert ist.
+            // Show the app if it is playing, has played in this session, or has its own
+            // stored volume.
             let hasSetting = volumes[key] != nil || muted.contains(key)
             guard seenPlaying.contains(pid) || (hasSetting && running != nil) else { continue }
             result.append(AudioApp(

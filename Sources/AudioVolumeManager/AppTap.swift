@@ -1,9 +1,9 @@
 import CoreAudio
 import Foundation
 
-/// Fängt den Ton einer App (bzw. all ihrer Audio-Prozesse) per Core Audio Process Tap ab,
-/// schaltet die Original-Wiedergabe stumm und gibt ihn mit eigener Lautstärke auf dem
-/// aktuellen Ausgabegerät wieder aus.
+/// Captures the sound of an app (or of all its audio processes) with a Core Audio process
+/// tap, mutes the original playback and plays it at its own volume on the current output
+/// device.
 final class AppTap {
     let processObjectIDs: [AudioObjectID]
     let outputDeviceID: AudioObjectID
@@ -13,7 +13,7 @@ final class AppTap {
     private var ioProcID: AudioDeviceIOProcID?
     private let queue = DispatchQueue(label: "AudioVolumeManager.tap", qos: .userInteractive)
 
-    /// Ziel-Lautstärke, wird vom Audio-Thread gelesen (einzelner Float, kein Lock nötig).
+    /// Target volume, read by the audio thread (a single Float, no lock needed).
     private let targetGain = UnsafeMutablePointer<Float>.allocate(capacity: 1)
 
     var gain: Float {
@@ -39,7 +39,7 @@ final class AppTap {
     }
 
     private func start() throws {
-        // 1. Process Tap anlegen – Original-Ausgabe der Prozesse wird stummgeschaltet.
+        // 1. Create the process tap. The original output of the processes is muted.
         let description = CATapDescription(stereoMixdownOfProcesses: processObjectIDs)
         description.uuid = UUID()
         description.name = "AudioVolumeManager Tap"
@@ -50,9 +50,9 @@ final class AppTap {
         let tapFormat: AudioStreamBasicDescription = tapID.read(kAudioTapPropertyFormat, default: AudioStreamBasicDescription())
         let tapChannels = max(Int(tapFormat.mChannelsPerFrame), 1)
 
-        // 2. Private Aggregate-Device: Ausgabegerät + Tap als Eingang.
+        // 2. Private aggregate device: output device + tap as input.
         guard let outputUID = outputDeviceID.readString(kAudioDevicePropertyDeviceUID) else {
-            throw CoreAudioError(status: -1, context: "Ausgabegerät-UID lesen")
+            throw CoreAudioError(status: -1, context: "Reading the output device UID")
         }
         let aggregateDescription: [String: Any] = [
             kAudioAggregateDeviceNameKey: "AudioVolumeManager",
@@ -74,7 +74,7 @@ final class AppTap {
         try check(AudioHardwareCreateAggregateDevice(aggregateDescription as CFDictionary, &aggregateID),
                   "AudioHardwareCreateAggregateDevice")
 
-        // 3. IOProc: Tap-Samples * Lautstärke -> Ausgabe.
+        // 3. IOProc: tap samples * volume -> output.
         let gainPointer = targetGain
         var currentGain = gainPointer.pointee
         try check(AudioDeviceCreateIOProcIDWithBlock(&ioProcID, aggregateID, queue) { _, inInputData, _, outOutputData, _ in
@@ -104,9 +104,9 @@ final class AppTap {
         tapID = AudioObjectID(kAudioObjectUnknown)
     }
 
-    /// Echtzeit-Render: keine Allokationen, keine Locks.
-    /// Die Tap-Kanäle sind die letzten Eingangskanäle des Aggregate-Devices.
-    /// Ausgangskanal i bekommt Tap-Kanal i (Rest bleibt still).
+    /// Real-time render: no allocations, no locks.
+    /// The tap channels are the last input channels of the aggregate device.
+    /// Output channel i gets tap channel i (the rest stays silent).
     private static func render(input: UnsafePointer<AudioBufferList>,
                                output: UnsafeMutablePointer<AudioBufferList>,
                                tapChannels: Int,

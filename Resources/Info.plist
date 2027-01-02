@@ -5,7 +5,7 @@
     <key>CFBundleName</key>
     <string>AudioVolumeManager</string>
     <key>CFBundleDisplayName</key>
-    <string>Lautstärke-Mixer</string>
+    <string>Volume Mixer</string>
     <key>CFBundleIdentifier</key>
     <string>de.justus.AudioVolumeManager</string>
     <key>CFBundleExecutable</key>
@@ -21,6 +21,6 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Der Lautstärke-Mixer leitet den Ton einzelner Apps um, damit du ihre Lautstärke getrennt einstellen kannst. Es wird nichts aufgenommen oder gespeichert.</string>
+    <string>Volume Mixer reroutes the sound of individual apps so that you can set their volume separately. Nothing is recorded or stored.</string>
 </dict>
 </plist>

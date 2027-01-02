@@ -5,13 +5,13 @@ struct MixerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Lautstärke-Mixer")
+            Text("Volume Mixer")
                 .font(.headline)
 
             if let system = model.systemVolume {
                 VolumeRow(
                     icon: Image(systemName: "speaker.wave.3.fill"),
-                    name: "System (gesamt)",
+                    name: "System (overall)",
                     isPlaying: false,
                     value: system,
                     range: 0...1,
@@ -23,7 +23,7 @@ struct MixerView: View {
             }
 
             if model.apps.isEmpty {
-                Text("Gerade spielt keine App Ton ab.")
+                Text("No app is playing sound right now.")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 12)
@@ -56,9 +56,9 @@ struct MixerView: View {
 
             Divider()
             HStack {
-                Button("Alle auf 100 %") { model.resetAll() }
+                Button("Reset all to 100%") { model.resetAll() }
                 Spacer()
-                Button("Beenden") { NSApp.terminate(nil) }
+                Button("Quit") { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
             }
             .buttonStyle(.borderless)
@@ -94,12 +94,12 @@ private struct VolumeRow: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("\(Int((value * 100).rounded())) %")
+                Text("\(Int((value * 100).rounded()))%")
                     .monospacedDigit()
                     .font(.caption)
                     .foregroundStyle(value > 1 ? .orange : .secondary)
                     .onTapGesture(count: 2) { onChange(1) }
-                    .help("Doppelklick: zurück auf 100 %")
+                    .help("Double-click: back to 100%")
             }
             HStack(spacing: 6) {
                 if let onToggleMute {
@@ -109,7 +109,7 @@ private struct VolumeRow: View {
                             .foregroundStyle(isMuted ? .red : .primary)
                     }
                     .buttonStyle(.borderless)
-                    .help(isMuted ? "Ton an" : "Stumm")
+                    .help(isMuted ? "Unmute" : "Mute")
                 }
                 Slider(
                     value: Binding(get: { Double(value) }, set: { onChange(Float($0)) }),
